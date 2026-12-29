@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111f"><title>HYDROGEL CUSTOM 3D PRO — V8.1</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+:root{
+  --bg:#07111f;--panel:#101e31;--line:#203550;--blue:#28a7ff;--cyan:#65e4ff;--txt:#eef7ff;--muted:#9bb0c8;
+  --paint:#168bd2;--accent:#d8f3ff;--shine:.75;--rot:0deg;
+  --stock-l:0%;--stock-t:42%;--stock-w:15%;--stock-h:24%;
+  --body-l:12%;--body-t:40%;--body-w:70%;--body-h:28%;
+  --top-l:22%;--top-t:29%;--top-w:43%;--top-h:13%;
+  --front-l:73%;--front-t:45%;--front-w:24%;--front-h:17%;
+  --grip-l:35%;--grip-t:62%;--grip-w:17%;--grip-h:39%;--grip-skew:-12deg;
+  --detail-l:45%;--detail-t:69%;--detail-w:16%
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% -20%,#17395a 0,#07111f 45%);color:var(--txt);font:15px system-ui,Segoe UI,Arial,sans-serif;min-height:100vh}
+header{padding:18px clamp(14px,4vw,36px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1b3049;background:#07111fdc;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{font-weight:900;letter-spacing:1.4px}.brand span{color:var(--cyan)}
+.ver{font-size:11px;color:#9ecfff;border:1px solid #285477;border-radius:30px;padding:5px 10px}
+main{max-width:1180px;margin:auto;padding:22px 14px 50px}
+.intro h1{font-size:clamp(24px,5vw,38px);margin:0 0 5px}.intro p{color:var(--muted);margin:0 0 20px}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,.8fr);gap:16px}
+.panel{background:linear-gradient(145deg,#12243a,#0b1728);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 16px 40px #0003}
+.stage{min-height:390px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#183b59 0,#0b192b 48%,#081321 100%);border-radius:15px;border:1px solid #23445f;perspective:900px;touch-action:none;user-select:none}
+.stage:after{content:"";position:absolute;bottom:14%;width:65%;height:22px;background:#02081299;filter:blur(15px);border-radius:50%}
+.object{position:relative;width:min(78%,510px);height:175px;transform-style:preserve-3d;transform:rotateY(var(--rot,0deg)) rotateX(-7deg);transition:transform .08s linear;z-index:1;filter:drop-shadow(0 20px 14px #0008)}
+.object.no-transition{transition:none}
+.bodypart{
+  position:absolute;
+  background-color:var(--paint);
+  background-image:var(--finish-bg,linear-gradient(135deg,#ffffff55,transparent 35%,#0005 75%),linear-gradient(90deg,#0002,transparent 40%,#fff2));
+  border:2px solid color-mix(in srgb,var(--accent) 45%,transparent);
+  box-shadow:inset 0 2px 7px #fff5,inset 0 -8px 12px #0004;
+  transition:left .25s ease,top .25s ease,width .25s ease,height .25s ease,transform .25s ease,border-color .2s ease
+}
+.mainbody{left:var(--body-l);top:var(--body-t);width:var(--body-w);height:var(--body-h);border-radius:14px 22px 12px 12px}
+.top{left:var(--top-l);top:var(--top-t);width:var(--top-w);height:var(--top-h);border-radius:8px 8px 2px 2px}
+.front{left:var(--front-l);top:var(--front-t);width:var(--front-w);height:var(--front-h);border-radius:3px 13px 13px 3px}
+.grip{
+  left:var(--grip-l);top:var(--grip-t);width:var(--grip-w);height:var(--grip-h);
+  border-radius:4px 4px 13px 13px;transform:skew(var(--grip-skew));transform-origin:top;
+  background-image:repeating-linear-gradient(0deg,#0002 0 4px,transparent 4px 8px),var(--finish-bg,linear-gradient(120deg,#ffffff44,transparent))
+}
+.stock{left:var(--stock-l);top:var(--stock-t);width:var(--stock-w);height:var(--stock-h);border-radius:14px 3px 3px 14px}
+.detail{position:absolute;left:var(--detail-l);top:var(--detail-t);width:var(--detail-w);height:5px;background:var(--accent);border-radius:5px;transition:left .25s ease,top .25s ease,width .25s ease,background .2s ease}
+.shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 20%,#fff5 45%,transparent 60%);mix-blend-mode:screen;opacity:var(--shine)}
+.stage-label{position:absolute;top:13px;left:14px;color:#a9cce7;font-size:11px;letter-spacing:1px}
+.hint{position:absolute;bottom:12px;color:#8fa9c4;font-size:11px;text-align:center;padding:0 12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:1px solid #31516e;background:#142b43;color:var(--txt);padding:10px 13px;border-radius:11px;font-weight:700;cursor:pointer}
+.btn.primary{background:linear-gradient(100deg,#087fc7,#1aaee7);border:0}
+.btn.danger{border-color:#6d313d;background:#3a1620;color:#ffd5dc}
+.btn:hover{filter:brightness(1.15)}
+.controls h2,.gallery h2{font-size:17px;margin:0 0 14px}
+.gallery-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.badge{font-size:12px;color:#b8d7f2;background:#132a42;border:1px solid #2b4e70;border-radius:999px;padding:3px 10px}
+.field{margin:13px 0}.field label{display:flex;justify-content:space-between;color:#c6d9ec;font-size:13px;margin-bottom:7px}
+.field select,.field input[type=color],.field input[type=text]{width:100%;background:#091728;color:white;border:1px solid #29445f;border-radius:10px;padding:10px}
+.field input[type=range]{width:100%;accent-color:var(--blue)}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatch{width:29px;height:29px;border-radius:50%;border:2px solid #ffffff55;cursor:pointer}
+.small{font-size:11px;color:var(--muted);line-height:1.5}
+.gallery{margin-top:16px}.gallerygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
+.saved{background:#0a1929;border:1px solid #203b55;border-radius:12px;padding:10px}
+.thumb{height:55px;border-radius:8px;margin-bottom:8px;background:linear-gradient(120deg,#17344d,#081522);position:relative;overflow:hidden}
+.thumb:after{content:"";position:absolute;left:12%;top:40%;width:75%;height:22%;background:var(--thumb);border-radius:8px}
+.saved b{font-size:12px;display:block;overflow-wrap:anywhere}.saved .meta{font-size:10px;color:var(--muted);margin-top:3px}
+.saved .card-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.saved button{font-size:11px;padding:6px 8px}
+.empty{color:var(--muted);font-size:13px;padding:12px;border:1px dashed #31516e;border-radius:12px;grid-column:1/-1}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.stage{min-height:300px}.object{transform:scale(.88) rotateY(var(--rot,0deg)) rotateX(-7deg)}header{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">HYDROGEL <span>CUSTOM 3D PRO</span></div>
+  <div class="ver">V8.1 · ESTUDIO DE DISEÑO</div>
+</header>
+<main>
+  <section class="intro">
+    <h1>Tu diseño. Tu estilo. ✦</h1>
+    <p>Personaliza la apariencia, gira el modelo y guarda tus creaciones.</p>
+  </section>
+  <div class="layout">
+    <section class="panel">
+      <div class="stage" id="stage">
+        <div class="stage-label" id="stageLabel">VISTA 3D · VECTOR CONCEPT</div>
+        <div class="object" id="object">
+          <div class="bodypart stock"></div>
+          <div class="bodypart mainbody"></div>
+          <div class="bodypart top"></div>
+          <div class="bodypart front"></div>
+          <div class="bodypart grip"></div>
+          <div class="detail"></div>
+          <div class="shine"></div>
+        </div>
+        <div class="hint">Arrastra para girar · Usa los controles para personalizar</div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="turn" type="button">Giro completo</button>
+        <button class="btn" id="left" type="button">↶ 15°</button>
+        <button class="btn" id="right" type="button">↷ 15°</button>
+        <button class="btn" id="reset" type="button">Restablecer</button>
+        <button class="btn primary" id="save" type="button">Guardar diseño</button>
+      </div>
+    </section>
+
+    <aside class="panel controls">
+      <h2>Panel de personalización</h2>
+      <div class="field">
+        <label for="designName">Nombre del diseño</label>
+        <input id="designName" type="text" maxlength="36" placeholder="Mi diseño personalizado">
+      </div>
+      <div class="field">
+        <label for="model">Modelo conceptual</label>
+        <select id="model">
+          <option value="Vector Concept">Vector Concept</option>
+          <option value="M4 Concept">M4 Concept</option>
+          <option value="Compact Concept">Compact Concept</option>
+          <option value="Custom Concept">Custom Concept</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Colores rápidos</label>
+        <div class="swatches">
+          <button class="swatch" type="button" data-color="#168bd2" style="background:#168bd2" aria-label="Azul"></button>
+          <button class="swatch" type="button" data-color="#15191f" style="background:#15191f" aria-label="Negro"></button>
+          <button class="swatch" type="button" data-color="#20a66a" style="background:#20a66a" aria-label="Verde"></button>
+          <button class="swatch" type="button" data-color="#b9bfc8" style="background:#b9bfc8" aria-label="Plata"></button>
+          <button class="swatch" type="button" data-color="#a43fba" style="background:#a43fba" aria-label="Morado"></button>
+          <button class="swatch" type="button" data-color="#d64a59" style="background:#d64a59" aria-label="Rojo"></button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="paint">Color personalizado</label>
+        <input id="paint" type="color" value="#168bd2">
+      </div>
+      <div class="field">
+        <label for="finish">Acabado</label>
+        <select id="finish">
+          <option value="gloss">Brillante</option>
+          <option value="matte">Mate</option>
+          <option value="metal">Metálico</option>
+          <option value="iridescent">Tornasol</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="angle">Rotación <span id="angleval">0°</span></label>
+        <input id="angle" type="range" min="-180" max="180" value="0">
+      </div>
+      <div class="field">
+        <label for="accent">Color de detalles</label>
+        <input id="accent" type="color" value="#d8f3ff">
+      </div>
+      <div class="field">
+        <label for="scene">Fondo del visor</label>
+        <select id="scene">
+          <option value="deep">Azul profundo</option>
+          <option value="graphite">Grafito</option>
+          <option value="violet">Violeta</option>
+          <option value="studio">Estudio claro</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="light">Intensidad del brillo</label>
+        <input id="light" type="range" min="0" max="100" value="75">
+      </div>
+      <p class="small">V8.1 · Estudio visual conceptual. Los modelos son ilustraciones decorativas, no diseños mecánicos ni modelos funcionales. Esta versión web todavía no es una aplicación Android instalada.</p>
+    </aside>
+  </div>
+
+  <section class="panel gallery">
+    <div class="gallery-head">
+      <h2>Mi galería de proyectos</h2>
+      <span class="badge" id="countBadge">0 diseños</span>
+    </div>
+    <p class="small">Tus diseños se guardan en <code>localStorage</code> de este navegador (límite típico ~5 MB; exporta JSON para respaldar o mover a otro equipo).</p>
+    <div id="gallerygrid" class="gallerygrid"></div>
+    <div class="actions">
+      <button class="btn" id="export" type="button">Exportar galería</button>
+      <button class="btn" id="import" type="button">Importar galería</button>
+      <button class="btn danger" id="clear" type="button">Vaciar galería</button>
+      <input id="file" type="file" accept="application/json" hidden>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const root = document.documentElement;
+const STORAGE_KEY = 'hydrogel_custom_v8';
+const LEGACY_KEY = 'hydrogel_custom_v7';
+
+const MODEL_PRESETS = {
+  'Vector Concept': {
+    '--stock-l':'0%','--stock-t':'42%','--stock-w':'15%','--stock-h':'24%',
+    '--body-l':'12%','--body-t':'40%','--body-w':'70%','--body-h':'28%',
+    '--top-l':'22%','--top-t':'29%','--top-w':'43%','--top-h':'13%',
+    '--front-l':'73%','--front-t':'45%','--front-w':'24%','--front-h':'17%',
+    '--grip-l':'35%','--grip-t':'62%','--grip-w':'17%','--grip-h':'39%','--grip-skew':'-12deg',
+    '--detail-l':'45%','--detail-t':'69%','--detail-w':'16%'
+  },
+  'M4 Concept': {
+    '--stock-l':'0%','--stock-t':'39%','--stock-w':'22%','--stock-h':'27%',
+    '--body-l':'19%','--body-t':'41%','--body-w':'62%','--body-h':'24%',
+    '--top-l':'27%','--top-t':'31%','--top-w':'48%','--top-h':'10%',
+    '--front-l':'77%','--front-t':'46%','--front-w':'22%','--front-h':'12%',
+    '--grip-l':'42%','--grip-t':'63%','--grip-w':'14%','--grip-h':'36%','--grip-skew':'-18deg',
+    '--detail-l':'52%','--detail-t':'67%','--detail-w':'18%'
+  },
+  'Compact Concept': {
+    '--stock-l':'6%','--stock-t':'44%','--stock-w':'11%','--stock-h':'21%',
+    '--body-l':'16%','--body-t':'41%','--body-w':'56%','--body-h':'29%',
+    '--top-l':'24%','--top-t':'30%','--top-w':'35%','--top-h':'12%',
+    '--front-l':'67%','--front-t':'45%','--front-w':'19%','--front-h':'19%',
+    '--grip-l':'33%','--grip-t':'65%','--grip-w':'17%','--grip-h':'33%','--grip-skew':'-8deg',
+    '--detail-l':'41%','--detail-t':'71%','--detail-w':'14%'
+  },
+  'Custom Concept': {
+    '--stock-l':'2%','--stock-t':'36%','--stock-w':'18%','--stock-h':'29%',
+    '--body-l':'15%','--body-t':'38%','--body-w':'68%','--body-h':'31%',
+    '--top-l':'20%','--top-t':'25%','--top-w':'50%','--top-h':'14%',
+    '--front-l':'76%','--front-t':'42%','--front-w':'23%','--front-h':'21%',
+    '--grip-l':'38%','--grip-t':'64%','--grip-w':'18%','--grip-h':'37%','--grip-skew':'-15deg',
+    '--detail-l':'48%','--detail-t':'72%','--detail-w':'20%'
+  }
+};
+
+const SCENES = {
+  deep: 'radial-gradient(ellipse at center,#183b59 0,#0b192b 48%,#081321 100%)',
+  graphite: 'radial-gradient(ellipse at center,#46515d 0,#202a35 52%,#101720 100%)',
+  violet: 'radial-gradient(ellipse at center,#49336b 0,#201735 52%,#100c1c 100%)',
+  studio: 'radial-gradient(ellipse at center,#dceaf4 0,#9db5c9 55%,#607b91 100%)'
+};
+
+const FINISHES = {
+  matte: 'linear-gradient(135deg,#ffffff22,transparent 45%,#0005)',
+  metal: 'linear-gradient(115deg,#fff9,#7775 25%,#fff9 48%,#3338 70%,#fff7)',
+  iridescent: 'linear-gradient(115deg,#ff62d455,#54dfff88,#ffe45c77,#8a65ff88),linear-gradient(135deg,#fff5,transparent 50%,#0005)',
+  gloss: 'linear-gradient(135deg,#ffffff55,transparent 35%,#0005),linear-gradient(90deg,#0002,transparent 40%,#fff2)'
+};
+
+let rotation = 0;
+let spinOffset = 0;
+let drag = false;
+let startX = 0;
+let startRot = 0;
+let spinning = false;
+let designs = [];
+
+const designName = $('#designName'), accent = $('#accent'), scene = $('#scene');
+const model = $('#model'), paint = $('#paint'), finish = $('#finish'), angle = $('#angle'), light = $('#light');
+const object = $('#object'), stage = $('#stage'), stageLabel = $('#stageLabel');
+
+function applyPreset(modelName){
+  const preset = MODEL_PRESETS[modelName] || MODEL_PRESETS['Vector Concept'];
+  for (const [k, v] of Object.entries(preset)) root.style.setProperty(k, v);
+  stageLabel.textContent = `VISTA 3D · ${modelName.toUpperCase()}`;
+}
+
+function apply(){
+  root.style.setProperty('--paint', paint.value);
+  root.style.setProperty('--accent', accent.value);
+  root.style.setProperty('--finish-bg', FINISHES[finish.value] || FINISHES.gloss);
+  stage.style.background = SCENES[scene.value] || SCENES.deep;
+  root.style.setProperty('--rot', (rotation + spinOffset) + 'deg');
+  $('#angleval').textContent = rotation + '°';
+  root.style.setProperty('--shine', light.value / 100);
+  applyPreset(model.value);
+}
+
+function setRotation(v){
+  rotation = Math.max(-180, Math.min(180, Math.round(v)));
+  angle.value = rotation;
+  apply();
+}
+
+[paint, accent, light].forEach(el => el.addEventListener('input', apply));
+[scene, finish, model].forEach(el => el.addEventListener('change', apply));
+angle.addEventListener('input', e => setRotation(+e.target.value));
+
+document.querySelectorAll('.swatch').forEach(b => {
+  b.onclick = () => { paint.value = b.dataset.color; apply(); };
+});
+
+stage.addEventListener('pointerdown', e => {
+  if (spinning) return;
+  drag = true;
+  startX = e.clientX;
+  startRot = rotation;
+  object.classList.add('no-transition');
+  stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove', e => {
+  if (drag) setRotation(startRot + (e.clientX - startX) * 0.7);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => {
+  stage.addEventListener(ev, () => {
+    if (!drag) return;
+    drag = false;
+    object.classList.remove('no-transition');
+  });
+});
+
+$('#left').onclick = () => setRotation(rotation - 15);
+$('#right').onclick = () => setRotation(rotation + 15);
+
+$('#turn').onclick = () => {
+  if (spinning) return;
+  spinning = true;
+  object.classList.add('no-transition');
+  const duration = 900;
+  const t0 = performance.now();
+  const frame = now => {
+    const p = Math.min(1, (now - t0) / duration);
+    spinOffset = p * 360;
+    apply();
+    if (p < 1) {
+      requestAnimationFrame(frame);
+    } else {
+      spinOffset = 0;
+      object.classList.remove('no-transition');
+      spinning = false;
+      apply();
+    }
+  };
+  requestAnimationFrame(frame);
+};
+
+$('#reset').onclick = () => {
+  paint.value = '#168bd2';
+  accent.value = '#d8f3ff';
+  scene.value = 'deep';
+  finish.value = 'gloss';
+  light.value = 75;
+  model.selectedIndex = 0;
+  designName.value = '';
+  spinOffset = 0;
+  setRotation(0);
+};
+
+function sanitizeDesign(x){
+  if (!x || typeof x !== 'object' || !x.color || !x.model) return null;
+  const validModel = MODEL_PRESETS[x.model] ? x.model : 'Vector Concept';
+  const validFinish = FINISHES[x.finish] ? x.finish : 'gloss';
+  const validScene = SCENES[x.scene] ? x.scene : 'deep';
+  return {
+    name: String(x.name || validModel).slice(0, 36),
+    model: validModel,
+    color: /^#[0-9a-fA-F]{6}$/.test(x.color) ? x.color : '#168bd2',
+    accent: /^#[0-9a-fA-F]{6}$/.test(x.accent) ? x.accent : '#d8f3ff',
+    scene: validScene,
+    finish: validFinish,
+    rotation: Math.max(-180, Math.min(180, Number(x.rotation) || 0)),
+    light: Math.max(0, Math.min(100, Number(x.light ?? 75)))
+  };
+}
+
+function render(){
+  const g = $('#gallerygrid');
+  $('#countBadge').textContent = `${designs.length} ${designs.length === 1 ? 'diseño' : 'diseños'}`;
+  g.innerHTML = '';
+  if (!designs.length){
+    g.innerHTML = '<div class="empty">Todavía no hay diseños guardados. Personaliza uno y pulsa «Guardar diseño».</div>';
+    return;
+  }
+  designs.forEach((d, i) => {
+    const card = document.createElement('div');
+    card.className = 'saved';
+    card.innerHTML = '<div class="thumb"></div><b></b><div class="meta"></div><div class="card-actions"><button class="btn" type="button">Cargar</button><button class="btn danger" type="button">Eliminar</button></div>';
+    card.querySelector('.thumb').style.setProperty('--thumb', d.color);
+    card.querySelector('b').textContent = d.name;
+    card.querySelector('.meta').textContent = `${d.model} · ${d.finish} · ${d.rotation}°`;
+    const [load, del] = card.querySelectorAll('button');
+    load.onclick = () => {
+      model.value = d.model;
+      paint.value = d.color;
+      accent.value = d.accent;
+      scene.value = d.scene;
+      finish.value = d.finish;
+      light.value = d.light;
+      designName.value = d.name;
+      spinOffset = 0;
+      setRotation(d.rotation);
+    };
+    del.onclick = () => {
+      designs.splice(i, 1);
+      persist();
+      render();
+    };
+    g.append(card);
+  });
+}
+
+function persist(){
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(designs));
+  } catch (e) {
+    alert('No se pudo guardar en este navegador (posible límite de espacio). Usa Exportar galería.');
+  }
+}
+
+try {
+  const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY) || '[]');
+  designs = Array.isArray(raw) ? raw.map(sanitizeDesign).filter(Boolean).slice(0, 100) : [];
+} catch (e) {
+  designs = [];
+}
+render();
+
+$('#save').onclick = () => {
+  const d = sanitizeDesign({
+    name: designName.value.trim() || `${model.value} ${new Date().toLocaleString('es-CO')}`,
+    model: model.value,
+    color: paint.value,
+    accent: accent.value,
+    scene: scene.value,
+    finish: finish.value,
+    rotation,
+    light: +light.value
+  });
+  designs.unshift(d);
+  persist();
+  render();
+};
+
+$('#export').onclick = () => {
+  const blob = new Blob([JSON.stringify(designs, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'hydrogel-galeria-v8.1.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+$('#import').onclick = () => $('#file').click();
+$('#file').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (!Array.isArray(data)) throw new Error('Formato inválido');
+    designs = data.map(sanitizeDesign).filter(Boolean).slice(0, 100);
+    persist();
+    render();
+  } catch (err) {
+    alert('El archivo no tiene un formato válido.');
+  }
+  e.target.value = '';
+};
+
+$('#clear').onclick = () => {
+  if (!designs.length) return;
+  if (confirm('¿Eliminar todos los diseños guardados en este navegador?')) {
+    designs = [];
+    persist();
+    render();
+  }
+};
+
+apply();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
